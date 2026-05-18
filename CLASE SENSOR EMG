@@ -1,0 +1,103 @@
+// ========================================
+//          CLASE SENSOR EMG
+// ========================================
+
+class EMGSensor {
+
+  private:
+
+    int pin;
+    int rawValue;
+    float filteredValue;
+    float alpha;
+
+  public:
+
+    // Constructor
+    EMGSensor(int inputPin, float smoothFactor = 0.1) {
+
+      pin = inputPin;
+      alpha = smoothFactor;
+      filteredValue = 0;
+    }
+
+    // Leer señal analógica
+    int readRaw() {
+
+      rawValue = analogRead(pin);
+      return rawValue;
+    }
+
+    // Filtro pasa bajas simple
+    float readFiltered() {
+
+      rawValue = analogRead(pin);
+
+      filteredValue =
+        (alpha * rawValue) +
+        ((1.0 - alpha) * filteredValue);
+
+      return filteredValue;
+    }
+
+    // Señal centrada
+    int getEMGSignal() {
+
+      int signal = readFiltered();
+
+      // Centro aproximado ESP32
+      signal = signal - 2048;
+
+      return signal;
+    }
+
+    // Detectar actividad muscular
+    bool muscleDetected(int threshold) {
+
+      int signal = abs(getEMGSignal());
+
+      return signal > threshold;
+    }
+};
+
+// ========================================
+//         OBJETO GLOBAL EMG
+// ========================================
+
+// GPIO34 recomendado para ADC
+EMGSensor emg(34, 0.08);
+
+// ========================================
+//               SETUP
+// ========================================
+
+void setup() {
+
+  Serial.begin(115200);
+
+  // Resolución ADC ESP32
+  analogReadResolution(12);
+
+  Serial.println("Sistema EMG ESP32 iniciado");
+}
+
+// ========================================
+//                LOOP
+// ========================================
+
+void loop() {
+
+  int emgValue = emg.getEMGSignal();
+
+  Serial.print("EMG: ");
+  Serial.print(emgValue);
+
+  if (emg.muscleDetected(120)) {
+
+    Serial.print("  MUSCULO ACTIVADO");
+  }
+
+  Serial.println();
+
+  delay(5);
+}
