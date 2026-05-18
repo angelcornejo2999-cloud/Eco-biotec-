@@ -1,0 +1,14 @@
++----------------------+
+|      EMGSensor       |
++----------------------+
+| - pin : int          |
+| - rawValue : int     |
+| - filteredValue:float|
+| - alpha : float      |
++----------------------+
+| + EMGSensor()        |
+| + readRaw() : int    |
+| + readFiltered():float|
+| + getEMGSignal():int |
+| + muscleDetected():bool |
++----------------------+
